@@ -108,7 +108,11 @@ DESKTOP
 chmod +x "$DESK"
 update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
 gtk-update-icon-cache -f "$ICON_DIR" >/dev/null 2>&1 || true
-rm -f "$HOME/Applications/PlumbWS.AppImage"  # older versions installed here
+# Older versions installed to ~/Applications/PlumbWS.AppImage. GNOME may still have that
+# path cached (dock, app grid) until you log out, so point it at the new app instead.
+if [ -e "$HOME/Applications/PlumbWS.AppImage" ] || [ -L "$HOME/Applications/PlumbWS.AppImage" ]; then
+  ln -sfn "$EXE" "$HOME/Applications/PlumbWS.AppImage"
+fi
 
 echo
 say "PlumbWS is installed! Press the Super (Windows) key and type: PlumbWS"
