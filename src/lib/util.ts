@@ -11,8 +11,15 @@ export function download(filename: string, data: Blob | string, type = "applicat
 }
 
 export function safeName(s: string) {
-  return (s || "untitled").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 80) || "untitled";
+  // valid on Windows, macOS and Linux: no reserved characters, no trailing dots/spaces, no CON/NUL/COM1…
+  let n = (s || "untitled").replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").trim().slice(0, 80).replace(/[. ]+$/, "");
+  if (/^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i.test(n)) n = "_" + n;
+  return n || "untitled";
 }
+
+/** True on macOS (shows ⌘ instead of Ctrl in shortcut hints). */
+export const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test((navigator as any).userAgentData?.platform || navigator.platform || navigator.userAgent);
+export const MOD = isMac ? "⌘" : "Ctrl";
 
 export function pickFile(accept: string): Promise<File | null> {
   return new Promise((resolve) => {

@@ -1,3 +1,4 @@
+import { MOD } from "../lib/util";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { exportToBlob, getSceneVersion } from "@excalidraw/excalidraw";
@@ -392,7 +393,7 @@ function EditorInner(props: { meta: FileMeta; content: FileContent }) {
         >
           <Grid3x3 size={15} />
         </button>
-        <button className="btn icon" style={{ height: 36, width: 36 }} onClick={() => setPicker("canvas")} title="Add a diagram written as code (Ctrl+J)">
+        <button className="btn icon" style={{ height: 36, width: 36 }} onClick={() => setPicker("canvas")} title={`Add a diagram written as code (${MOD}+J)`}>
           <Code2 size={16} color="var(--accent)" />
         </button>
       </div>
@@ -531,7 +532,7 @@ function EditorInner(props: { meta: FileMeta; content: FileContent }) {
             <History size={16} />
           </button>
           <FocusTimerButton />
-          <button className="btn" onClick={() => setShowExport(true)} title="Export (Ctrl+E)">
+          <button className="btn" onClick={() => setShowExport(true)} title={`Export (${MOD}+E)`}>
             <Download size={15} /> <span className="lbl">Export</span>
           </button>
           <button className="btn ghost icon" title="More" onClick={(e) => menu.open(e, moreMenu())}>

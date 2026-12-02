@@ -36,10 +36,18 @@ npm run build
 
 ## Releasing a new version (maintainers)
 
-1. Update the version in `package.json` and add an entry to `CHANGELOG.md`.
-2. `npm run dist` → `release/PlumbWS-x86_64.AppImage`.
-3. Commit, tag (`git tag v0.3.0`) and push with tags.
-4. Create a GitHub release for the tag and upload `PlumbWS-x86_64.AppImage`
-   (the installer always downloads the asset with exactly this name from the latest release).
+Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`) on real
+Windows, macOS and Linux machines. You don't need a Mac or a Windows PC.
+
+1. Update the version in `package.json` (and `mcp/package.json`) and add an entry to `CHANGELOG.md`.
+2. Commit, tag and push: `git tag v0.4.0 && git push origin main --tags`.
+3. The workflow builds `PlumbWS-Setup-x64.exe`, `PlumbWS-mac-universal.dmg` and `PlumbWS-x86_64.AppImage`,
+   runs the MCP tests on all three systems, and publishes the GitHub release with the installers attached.
+   Keep those asset names: `install-desktop.sh` downloads `PlumbWS-x86_64.AppImage` by name.
+
+To test a build without releasing, open **Actions → Build & release → Run workflow** and download the
+installers from the run's *Artifacts*.
+
+Pushing changes to `.github/workflows/` needs a GitHub token with the **workflow** scope.
 
 Please keep PlumbWS **free, offline-first and private**: no tracking, no required accounts.

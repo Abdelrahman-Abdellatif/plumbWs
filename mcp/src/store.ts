@@ -32,21 +32,34 @@ export interface Workspace {
 export const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
 
 function documentsDir() {
-  try {
-    const d = execFileSync("xdg-user-dir", ["DOCUMENTS"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    if (d && d !== os.homedir()) return d;
-  } catch {}
+  if (process.platform === "linux") {
+    try {
+      const d = execFileSync("xdg-user-dir", ["DOCUMENTS"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      if (d && d !== os.homedir()) return d;
+    } catch {}
+  }
   return path.join(os.homedir(), "Documents");
 }
 
-/** Where PlumbWS keeps its files: $PLUMBWS_DIR, else the folder chosen in the desktop app, else ~/Documents/PlumbWS. */
+/** Where the desktop app keeps its settings (Electron's userData folder) on each OS. */
+function appConfigDirs(): string[] {
+  const home = os.homedir();
+  const base =
+    process.platform === "win32"
+      ? process.env.APPDATA || path.join(home, "AppData", "Roaming")
+      : process.platform === "darwin"
+        ? path.join(home, "Library", "Application Support")
+        : process.env.XDG_CONFIG_HOME || path.join(home, ".config");
+  return ["PlumbWS", "plumbws"].map((n) => path.join(base, n));
+}
+
+/** Where PlumbWS keeps its files: $PLUMBWS_DIR, else the folder the desktop app uses, else ~/Documents/PlumbWS. */
 export function dataDir(): string {
-  if (process.env.PLUMBWS_DIR) return path.resolve(process.env.PLUMBWS_DIR.replace(/^~(?=$|\/)/, os.homedir()));
-  const cfg = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
-  for (const name of ["PlumbWS", "plumbws"]) {
+  if (process.env.PLUMBWS_DIR) return path.resolve(process.env.PLUMBWS_DIR.replace(/^~(?=$|[\\/])/, os.homedir()));
+  for (const dir of appConfigDirs()) {
     try {
-      const s = JSON.parse(fs.readFileSync(path.join(cfg, name, "desktop-settings.json"), "utf8"));
-      if (s.dataDir) return s.dataDir;
+      const s = JSON.parse(fs.readFileSync(path.join(dir, "desktop-settings.json"), "utf8"));
+      if (s.dataDir || s.lastDataDir) return s.dataDir || s.lastDataDir;
     } catch {}
   }
   return path.join(documentsDir(), "PlumbWS");
@@ -89,9 +102,24 @@ function save(ws: Workspace) {
     fs.copyFileSync(file, path.join(dir, "PlumbWS-daily-backups", "before-last-mcp-change.json"));
   } catch {}
   const out = { ...ws, exportedAt: new Date().toISOString(), device: DEVICE, savedAt: Math.max(Date.now(), (ws.savedAt ?? 0) + 1) };
+  const json = JSON.stringify(out);
   const tmp = file + ".mcp.tmp";
-  fs.writeFileSync(tmp, JSON.stringify(out), "utf8");
-  fs.renameSync(tmp, file); // atomic: the app never sees a half-written file
+  fs.writeFileSync(tmp, json, "utf8");
+  // atomic: the app never sees a half-written file. Windows antivirus / OneDrive can lock
+  // the file for a moment, so retry, then fall back to writing in place.
+  for (let i = 0; ; i++) {
+    try {
+      fs.renameSync(tmp, file);
+      return;
+    } catch (e: any) {
+      if (i >= 8 || !["EPERM", "EBUSY", "EACCES"].includes(e?.code)) {
+        fs.writeFileSync(file, json, "utf8");
+        fs.rmSync(tmp, { force: true });
+        return;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (i + 1));
+    }
+  }
 }
 
 /** Loads the newest copy from disk, lets `fn` change it, and saves it back. */

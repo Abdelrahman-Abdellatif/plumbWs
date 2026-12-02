@@ -30,7 +30,7 @@ import {
   type Workspace,
 } from "./store";
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const DAY = 86_400_000;
 
 /* ---------------- helpers ---------------- */

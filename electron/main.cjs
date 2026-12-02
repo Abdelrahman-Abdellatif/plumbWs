@@ -59,8 +59,25 @@ ipcMain.handle("fs:write", (_e, rel, text) => {
   fs.mkdirSync(path.dirname(full), { recursive: true });
   const tmp = full + ".tmp";
   fs.writeFileSync(tmp, text, "utf8");
-  fs.renameSync(tmp, full); // atomic replace: never leaves a half-written file
-  return true;
+  // atomic replace: never leaves a half-written file. On Windows, antivirus or cloud-sync
+  // apps (OneDrive, Google Drive) can lock the file for a moment, so retry before giving up.
+  for (let i = 0; ; i++) {
+    try {
+      fs.renameSync(tmp, full);
+      return true;
+    } catch (e) {
+      if (i >= 8 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) {
+        try {
+          fs.writeFileSync(full, text, "utf8"); // last resort: write in place
+          fs.rmSync(tmp, { force: true });
+          return true;
+        } catch {
+          throw e;
+        }
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (i + 1));
+    }
+  }
 });
 ipcMain.handle("fs:read", (_e, rel) => {
   try {
@@ -99,7 +116,7 @@ function createWindow() {
     minWidth: 800,
     minHeight: 560,
     title: "PlumbWS",
-    icon: path.join(__dirname, "..", "build", "icon.png"),
+    icon: process.platform === "linux" ? path.join(__dirname, "..", "build", "icon.png") : undefined, // Windows/macOS use the icon built into the app
     backgroundColor: "#161616",
     autoHideMenuBar: true,
     webPreferences: {
@@ -144,14 +161,30 @@ app.whenReady().then(() => {
     if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, "index.html");
     return net.fetch(pathToFileURL(file).toString());
   });
+  // Remember the folder in use, so the PlumbWS MCP server finds it on every OS
+  // (Documents can be redirected, e.g. to OneDrive on Windows).
+  try {
+    const s = readSettings();
+    if (s.lastDataDir !== dataDir()) writeSettings({ ...s, lastDataDir: dataDir() });
+  } catch {}
+  const isMac = process.platform === "darwin";
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
-      { label: "File", submenu: [{ label: "Open data folder", click: () => shell.openPath(dataDir()) }, { type: "separator" }, { role: "quit" }] },
+      // macOS needs an app menu, and an Edit menu for ⌘C / ⌘V / ⌘Z to work
+      ...(isMac ? [{ role: "appMenu" }] : []),
+      { label: "File", submenu: [{ label: "Open data folder", click: () => shell.openPath(dataDir()) }, { type: "separator" }, isMac ? { role: "close" } : { role: "quit" }] },
       { label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] },
       { label: "View", submenu: [{ role: "reload" }, { role: "toggleDevTools" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
+      ...(isMac ? [{ role: "windowMenu" }] : []),
     ])
   );
   createWindow();
 });
 
-app.on("window-all-closed", () => app.quit());
+// macOS apps stay in the Dock when their window closes; clicking the Dock icon reopens it.
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
+app.on("activate", () => {
+  if (app.isReady() && BrowserWindow.getAllWindows().length === 0) createWindow();
+});

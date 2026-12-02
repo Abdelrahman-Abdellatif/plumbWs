@@ -63,7 +63,7 @@ import {
 import { useLive } from "../lib/live";
 import { go, type Route } from "../lib/router";
 import { colorFor, useThemePref } from "../lib/theme";
-import { download, pickFile, safeName, timeAgo } from "../lib/util";
+import { download, pickFile, safeName, timeAgo, MOD } from "../lib/util";
 import { TEMPLATES, type Template } from "../lib/templates";
 import { Logo } from "../components/Logo";
 import { Modal, confirm, prompt, toast, useMenu, type MenuItem } from "../components/ui";
@@ -417,7 +417,7 @@ export default function Dashboard({ route }: { route: Route }) {
           </button>
         </div>
         <div className="faint" style={{ fontSize: 11.5, padding: "8px 10px 0" }}>
-          Works offline · {isDesktop ? "saved on this computer" : "saved in this browser"} · <kbd>Ctrl K</kbd>
+          Works offline · {isDesktop ? "saved on this computer" : "saved in this browser"} · <kbd>{MOD} K</kbd>
         </div>
       </aside>
 

@@ -1,7 +1,7 @@
 {
   "name": "plumbws",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,12 +10,15 @@
     "preview": "vite preview",
     "icon": "node scripts/make-icon.mjs",
     "desktop": "npm run build && electron .",
-    "dist": "node scripts/make-icon.mjs && npm run build && electron-builder --linux AppImage",
+    "dist": "node scripts/make-icon.mjs && npm run build && electron-builder --publish never",
     "fonts": "node scripts/copy-fonts.mjs",
     "predev": "node scripts/copy-fonts.mjs",
     "prebuild": "node scripts/copy-fonts.mjs",
     "mcp:build": "npm --prefix mcp run build",
-    "mcp:test": "npm --prefix mcp test"
+    "mcp:test": "npm --prefix mcp test",
+    "dist:linux": "node scripts/make-icon.mjs && npm run build && electron-builder --linux AppImage --publish never",
+    "dist:win": "node scripts/make-icon.mjs && npm run build && electron-builder --win --publish never",
+    "dist:mac": "node scripts/make-icon.mjs && npm run build && electron-builder --mac --publish never"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -56,7 +59,6 @@
   "build": {
     "appId": "app.plumbws.desktop",
     "productName": "PlumbWS",
-    "artifactName": "PlumbWS-x86_64.${ext}",
     "files": [
       "dist/**/*",
       "electron/**/*",
@@ -75,9 +77,63 @@
       "category": "Office",
       "synopsis": "Notes, diagrams, planning and studying \u2014 offline",
       "executableName": "plumbws",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "artifactName": "PlumbWS-x86_64.${ext}"
     },
-    "asar": true
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "PlumbWS-Setup-x64.${ext}",
+      "executableName": "PlumbWS"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PlumbWS",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "artifactName": "PlumbWS-mac-universal.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "notarize": false
+    },
+    "dmg": {
+      "title": "PlumbWS",
+      "contents": [
+        {
+          "x": 150,
+          "y": 190
+        },
+        {
+          "x": 410,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
   },
   "desktopName": "plumbws.desktop",
   "repository": {

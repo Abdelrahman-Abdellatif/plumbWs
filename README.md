@@ -8,13 +8,15 @@
 Documents · infinite canvas · diagrams written as code · flashcards · projects · boards — all on your own computer.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-8b3fd9.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.3.0-ec4899.svg)](CHANGELOG.md)
-[![Platform](https://img.shields.io/badge/Ubuntu-24.04%20tested-E95420?logo=ubuntu&logoColor=white)](#-ubuntu-versions)
+[![Version](https://img.shields.io/badge/version-0.4.0-ec4899.svg)](CHANGELOG.md)
+[![Windows](https://img.shields.io/badge/Windows-10%20·%2011-0078D4?logo=windows&logoColor=white)](#-windows-10--11)
+[![macOS](https://img.shields.io/badge/macOS-12+-000000?logo=apple&logoColor=white)](#-macos)
+[![Linux](https://img.shields.io/badge/Ubuntu-24.04%20tested-E95420?logo=ubuntu&logoColor=white)](#-linux-ubuntu)
 [![Offline](https://img.shields.io/badge/works-100%25%20offline-10b981.svg)](#-where-is-my-data)
 [![MCP](https://img.shields.io/badge/MCP-server%20included-8b3fd9.svg)](mcp/README.md)
 [![Built with](https://img.shields.io/badge/built%20with-React%20·%20Electron%20·%20Excalidraw-3b82f6.svg)](#-how-it-is-built)
 
-[**Install**](#-install-on-ubuntu) · [**Features**](#-features) · [**AI / MCP**](#-use-it-with-claude-and-other-ai-assistants-mcp) · [**Diagram language**](#-the-diagram-language) · [**Your data**](#-where-is-my-data) · [**FAQ**](#-faq--troubleshooting) · [**Contribute**](CONTRIBUTING.md)
+[**Install**](#-install) · [**Features**](#-features) · [**AI / MCP**](#-use-it-with-claude-and-other-ai-assistants-mcp) · [**Diagram language**](#-the-diagram-language) · [**Your data**](#-where-is-my-data) · [**FAQ**](#-faq--troubleshooting) · [**Contribute**](CONTRIBUTING.md)
 
 <img src="docs/screenshots/editor.png" alt="PlumbWS: a document and an infinite canvas side by side, with a diagram written as code" width="100%" />
 
@@ -53,11 +55,51 @@ It was inspired by tools like Eraser.io and built as an open alternative, so eve
 
 ---
 
-## ⚡ Install on Ubuntu
+## ⚡ Install
+
+PlumbWS runs on **Windows 10 / 11**, **macOS 12+** (Apple Silicon and Intel) and **Linux**.
+Download the installer for your system from the **[latest release](https://github.com/Abdelrahman-Abdellatif/plumbWs/releases/latest)**:
+
+| System | Download | |
+|---|---|---|
+| 🪟 Windows 10 / 11 (64-bit) | `PlumbWS-Setup-x64.exe` | [steps ↓](#-windows-10--11) |
+| 🍎 macOS 12 Monterey or newer | `PlumbWS-mac-universal.dmg` | [steps ↓](#-macos) |
+| 🐧 Ubuntu / Linux (x86_64) | `PlumbWS-x86_64.AppImage` or the installer script | [steps ↓](#-linux-ubuntu) |
+
+### 🪟 Windows 10 / 11
+
+1. Download **`PlumbWS-Setup-x64.exe`** from the [latest release](https://github.com/Abdelrahman-Abdellatif/plumbWs/releases/latest) and run it.
+2. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
+   This appears because PlumbWS is free and isn't signed with a paid certificate.
+3. Choose where to install it (no administrator rights needed) and finish. PlumbWS appears in the **Start menu** and on your **desktop**.
+
+Your work is saved in **Documents\PlumbWS**. To uninstall: **Settings → Apps → PlumbWS → Uninstall**. Your notes are kept.
+
+### 🍎 macOS
+
+1. Download **`PlumbWS-mac-universal.dmg`** from the [latest release](https://github.com/Abdelrahman-Abdellatif/plumbWs/releases/latest). One file works on Apple Silicon (M1–M4) and Intel Macs.
+2. Open it and drag **PlumbWS** into **Applications**.
+3. The first time you open it, macOS says it can't verify the developer, because PlumbWS isn't notarized by Apple (that needs a paid developer account). Click **Done**, then go to
+   **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to PlumbWS. You only need to do this once.
+   On macOS 12–14 you can instead right-click the app → **Open** → **Open**.
+
+<details>
+<summary><b>macOS says the app "is damaged and can't be opened"?</b></summary>
+
+That's the same quarantine check with a scarier message. Run this once in Terminal, then open the app normally:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/PlumbWS.app
+```
+</details>
+
+Your work is saved in **~/Documents/PlumbWS**. To uninstall: drag PlumbWS from Applications to the Trash. Your notes are kept.
+
+### 🐧 Linux (Ubuntu)
 
 > Tested on **Ubuntu 24.04.5 LTS (x86_64)**. See [Ubuntu versions](#-ubuntu-versions) for 22.04 / 26.04.
 
-### Option A — install the app (recommended, no programming tools needed)
+#### Option A — install the app (recommended, no programming tools needed)
 
 ```bash
 sudo apt install -y git curl          # if you don't have them yet
@@ -95,7 +137,7 @@ chmod +x PlumbWS-x86_64.AppImage
 On Ubuntu 22.04 you may need `sudo apt install libfuse2` first. On 23.10+ add `--no-sandbox` if it refuses to start.
 </details>
 
-### Option B — build it yourself from source
+### 🛠 Build it yourself from source (any system)
 
 You need **Node.js 20 or newer** ([nodejs.org](https://nodejs.org) or `nvm`).
 
@@ -103,9 +145,11 @@ You need **Node.js 20 or newer** ([nodejs.org](https://nodejs.org) or `nvm`).
 git clone https://github.com/Abdelrahman-Abdellatif/plumbWs.git
 cd plumbWs
 npm install
-npm run dist            # builds release/PlumbWS-x86_64.AppImage
-./install-desktop.sh    # installs the app you just built + the menu icon
+npm run dist            # builds the installer for the system you're on, into release/
 ```
+
+On Linux, `./install-desktop.sh` then installs the AppImage you just built, with its menu icon.
+Windows → `release/PlumbWS-Setup-x64.exe`, macOS → `release/PlumbWS-mac-universal.dmg`, Linux → `release/PlumbWS-x86_64.AppImage`.
 
 <details>
 <summary><b>Other useful commands</b></summary>
@@ -118,7 +162,7 @@ npm run dist            # builds release/PlumbWS-x86_64.AppImage
 | `./start.sh` | Run the **browser version** at http://127.0.0.1:4173 |
 </details>
 
-### Option C — browser version (any OS)
+### 🌐 Browser version (any system)
 
 `./start.sh` (needs Node.js) serves PlumbWS locally; open http://127.0.0.1:4173 in Chrome, Edge or Brave.
 Your work then lives in the browser's storage — use **Backup & import** or a [sync folder](#-where-is-my-data).
@@ -230,6 +274,8 @@ cd plumbWs/mcp && npm install --omit=dev
 claude mcp add plumbws --scope user -- node "$HOME/plumbWs/mcp/dist/plumbws-mcp.mjs"
 ```
 
+(On Windows, use the full path, for example `node C:\Users\you\plumbWs\mcp\dist\plumbws-mcp.mjs`.)
+
 Then just ask:
 
 > 💬 *"Make me a project for learning embedded Linux, with a page per topic, a diagram and flashcards on each, and a 4-week board."*
@@ -257,7 +303,7 @@ Setup for Claude Desktop, Cursor, VS Code and others is in **[mcp/README.md](mcp
 
 | | Desktop app | Browser version |
 |---|---|---|
-| Saved to | **`~/Documents/PlumbWS`** (you can change it) | the browser's local storage |
+| Saved to | **`Documents/PlumbWS`** in your home folder (you can change it) | the browser's local storage |
 | Format | `PlumbWS-workspace.json` + a **Markdown copy of every document** + 7 daily backups | same, if you pick a sync folder |
 | Internet needed | never (except optional Claude AI) | never |
 
@@ -476,7 +522,8 @@ install-desktop.sh   Ubuntu installer
 
 ## 🗺 Roadmap
 
-- [ ] Windows and macOS builds
+- [x] Windows and macOS builds
+- [ ] Signed Windows installer and notarized macOS app
 - [ ] Real-time sync between devices without a cloud folder
 - [ ] More diagram types (mind maps, Gantt as code, class diagrams)
 - [ ] PDF import and annotation

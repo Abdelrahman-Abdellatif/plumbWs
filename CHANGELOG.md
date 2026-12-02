@@ -2,6 +2,18 @@
 
 All notable changes to PlumbWS. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.4.0] — 2026-12-02
+
+### Added
+- **Windows 10 / 11** installer (`PlumbWS-Setup-x64.exe`) and **macOS 12+** app for Apple Silicon and Intel (`PlumbWS-mac-universal.dmg`).
+- GitHub Actions workflow that builds Windows, macOS and Linux on every version tag, tests the MCP server on all three, and publishes the release.
+
+### Changed
+- macOS: proper app menu (⌘C / ⌘V / ⌘Z work); the app stays in the Dock when its window is closed. Shortcut hints show ⌘ on a Mac.
+- Windows: saving retries when antivirus or OneDrive briefly locks a file. File names are valid on every system.
+- The MCP server finds the app's folder on Windows and macOS too (the app now records the folder it uses).
+- Installer: older installs' `~/Applications/PlumbWS.AppImage` launcher keeps working after upgrading.
+
 ## [0.3.0] — 2026-12-02
 
 ### Added

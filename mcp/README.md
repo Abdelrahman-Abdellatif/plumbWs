@@ -31,7 +31,7 @@ This server gives an assistant **23 tools** for PlumbWS, so you can say things l
 
 ## ⚡ Set it up (2 minutes)
 
-You need **[Node.js 20+](https://nodejs.org)** and the PlumbWS repository:
+Works on **Windows, macOS and Linux**. You need **[Node.js 20+](https://nodejs.org)** and the PlumbWS repository:
 
 ```bash
 git clone https://github.com/Abdelrahman-Abdellatif/plumbWs.git
@@ -64,7 +64,10 @@ claude mcp add plumbws --scope user -- node "$HOME/plumbWs/mcp/dist/plumbws-mcp.
 <details>
 <summary><b>Claude Desktop</b></summary>
 
-Open **Settings → Developer → Edit Config** (or edit `~/.config/Claude/claude_desktop_config.json`) and add:
+Open **Settings → Developer → Edit Config** and add the server. The file is at:
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Linux: `~/.config/Claude/claude_desktop_config.json`
 
 ```json
 {
@@ -76,6 +79,9 @@ Open **Settings → Developer → Edit Config** (or edit `~/.config/Claude/claud
   }
 }
 ```
+
+On Windows, write the path with double backslashes: `"C:\\Users\\YOU\\plumbWs\\mcp\\dist\\plumbws-mcp.mjs"`.
+If Claude says it can't find `node`, put the full path to Node in `"command"`. Get it with `where node` (Windows) or `which node` (macOS/Linux).
 
 Restart Claude Desktop. You'll see PlumbWS in the tools (🔨) menu.
 </details>
@@ -108,8 +114,8 @@ This opens a web page where you can click every tool by hand.
 The server uses the same folder as the app:
 
 1. `PLUMBWS_DIR` if you set it (for example `"env": { "PLUMBWS_DIR": "/home/me/Drive/PlumbWS" }` in the config above).
-2. Otherwise, the folder you picked in the desktop app (sidebar → **Saved to folder → Change folder…**).
-3. Otherwise, `~/Documents/PlumbWS`.
+2. Otherwise, the folder the desktop app uses, read from its settings. This works on Windows, macOS and Linux, including a folder you picked with sidebar → **Saved to folder → Change folder…**.
+3. Otherwise, `Documents/PlumbWS` in your home folder.
 
 **Browser version?** Pick a sync folder in the app (sidebar), then point `PLUMBWS_DIR` at that folder.
 
@@ -170,7 +176,7 @@ Diagram types: `plumb-flowchart`, `plumb-architecture`, `plumb-sequence`, `plumb
   - One rule of thumb: don't type in the *same* document at the exact moment the AI is editing it. If both happen in the same second, your typing wins.
 - **Works when the app is closed too.** Changes are merged the next time you open PlumbWS.
 
-> The live updates need PlumbWS **0.3.0 or newer**. Older versions pick up AI changes when the window gets focus.
+> The live updates need PlumbWS **0.3.0 or newer** (Windows and macOS: **0.4.0 or newer**). Older versions pick up AI changes when the window gets focus.
 
 ## 🛠 Develop
 

@@ -1,3 +1,4 @@
+import { MOD } from "../lib/util";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -206,8 +207,8 @@ export function DocEditor(props: { initial: any; onChange: (json: any, text: str
   return (
     <>
       <div className="doc-toolbar">
-        <B title="Undo (Ctrl+Z)" icon={Undo2} run={() => c().undo().run()} />
-        <B title="Redo (Ctrl+Shift+Z)" icon={Redo2} run={() => c().redo().run()} />
+        <B title={`Undo (${MOD}+Z)`} icon={Undo2} run={() => c().undo().run()} />
+        <B title={`Redo (${MOD}+Shift+Z)`} icon={Redo2} run={() => c().redo().run()} />
         <span className="sep" />
         <select
           value={blockType}
@@ -223,9 +224,9 @@ export function DocEditor(props: { initial: any; onChange: (json: any, text: str
           <option value="h3">Heading 3</option>
         </select>
         <span className="sep" />
-        <B title="Bold (Ctrl+B)" icon={Bold} on={editor.isActive("bold")} run={() => c().toggleBold().run()} />
-        <B title="Italic (Ctrl+I)" icon={Italic} on={editor.isActive("italic")} run={() => c().toggleItalic().run()} />
-        <B title="Underline (Ctrl+U)" icon={Underline} on={editor.isActive("underline")} run={() => c().toggleUnderline().run()} />
+        <B title={`Bold (${MOD}+B)`} icon={Bold} on={editor.isActive("bold")} run={() => c().toggleBold().run()} />
+        <B title={`Italic (${MOD}+I)`} icon={Italic} on={editor.isActive("italic")} run={() => c().toggleItalic().run()} />
+        <B title={`Underline (${MOD}+U)`} icon={Underline} on={editor.isActive("underline")} run={() => c().toggleUnderline().run()} />
         <B title="Strikethrough" icon={Strikethrough} on={editor.isActive("strike")} run={() => c().toggleStrike().run()} />
         <B title="Inline code" icon={Code} on={editor.isActive("code")} run={() => c().toggleCode().run()} />
         <B
