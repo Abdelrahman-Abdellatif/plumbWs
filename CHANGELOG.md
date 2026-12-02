@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to PlumbWS. Versions follow [Semantic Versioning](https://semver.org).
+
+## [0.2.0] — 2026-12-02
+
+### Added
+- **Projects**: spaces with unlimited pages and sub-pages, a page list beside every page, and a live `/toc` table of contents.
+- **Symbols library** for the canvas (270+): math, Greek, units, formulas, electronics, logic gates, boards & hardware, Linux & embedded, icons.
+- **Trash**: *Move to trash* and *Delete forever* in every file menu and inside the editor; *Empty trash*.
+- Projects appear as hubs in the knowledge graph.
+- Safety screen with *Reload* instead of a blank page if something crashes.
+- Installer: works without `libfuse2` (Ubuntu 22.04) and sets up the sandbox on Ubuntu 23.10+; downloads the latest release automatically.
+
+### Changed
+- "Archive" is now called **Trash**.
+- Files created from templates show a text preview on the dashboard right away.
+
+## [0.1.0] — 2026-12-02
+
+### Added
+- Dashboard with folders, favorites, recent, templates, search, light/dark/auto themes and a plum identity.
+- Document editor (Tiptap) with slash commands, `[[` file links, tables, code blocks, diagram embeds.
+- Infinite canvas (Excalidraw) with a smart bar: fonts, sizes, *Connect* shapes, add connected shapes, sticky notes.
+- Diagram as code: flow chart, architecture, sequence, ERD, BPMN — with live preview and an in-app guide.
+- Study: flashcards from `question :: answer`, spaced repetition, quizzes, focus timer, courses with progress.
+- Planning: Kanban boards with a timeline, knowledge graph, version history, presentation mode.
+- Optional AI (Ollama offline, or Claude with your own key).
+- Export: PNG/SVG/PDF/Markdown/HTML/JSON — all free.
+- Desktop app (Electron AppImage) saving to `~/Documents/PlumbWS`, with Markdown copies and daily backups; folder sync across computers.
