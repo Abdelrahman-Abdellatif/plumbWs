@@ -70,6 +70,13 @@ ipcMain.handle("fs:read", (_e, rel) => {
     return null;
   }
 });
+ipcMain.handle("fs:stat", (_e, rel) => {
+  try {
+    return fs.statSync(inData(rel)).mtimeMs;
+  } catch {
+    return null;
+  }
+});
 ipcMain.handle("fs:list", (_e, rel) => {
   try {
     return fs.readdirSync(inData(rel));

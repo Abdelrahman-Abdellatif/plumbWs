@@ -10,4 +10,5 @@ contextBridge.exposeInMainWorld("plumbDesktop", {
   read: (rel) => ipcRenderer.invoke("fs:read", rel),
   list: (rel) => ipcRenderer.invoke("fs:list", rel),
   remove: (rel) => ipcRenderer.invoke("fs:remove", rel),
+  stat: (rel) => ipcRenderer.invoke("fs:stat", rel),
 });

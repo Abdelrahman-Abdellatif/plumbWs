@@ -2,6 +2,20 @@
 
 All notable changes to PlumbWS. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.0] — 2026-12-02
+
+### Added
+- **MCP server** (`mcp/`): Claude and other AI assistants can use PlumbWS through 23 tools.
+  - Read, search, create and edit documents (Markdown in and out); projects with page trees.
+  - Diagrams from code with PNG previews; flashcards with SM-2 grading; boards; courses.
+  - Two prompts: `study-plan` and `quiz-me`.
+  - Local only. It never deletes permanently, and it backs up the folder before every change.
+
+### Changed
+- The desktop app notices changes in its folder within ~3 seconds (from the MCP server or another computer).
+  - It merges them before every save, so outside changes are never overwritten.
+  - The open document only reloads when it actually changed.
+
 ## [0.2.0] — 2026-12-02
 
 ### Added

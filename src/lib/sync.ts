@@ -45,6 +45,8 @@ const desktopBackend: Backend = {
   list: (d) => desktopApi.list(d),
   remove: async (p) => void (await desktopApi.remove(p)),
 };
+/** Last-modified time of a file in the data folder (desktop only), used to notice outside changes cheaply. */
+const desktopStat = (p: string): Promise<number | null> => (desktopApi?.stat ? desktopApi.stat(p) : Promise.resolve(null));
 
 function browserBackend(root: any): Backend {
   const dirOf = async (parts: string[], create: boolean) => {
@@ -140,6 +142,7 @@ export async function initSync() {
     set({ status: "saved", folderName: await desktopApi.getDataDir(), lastSaved: await kvGet("lastSaved") });
     await pullIfNewer();
     if (!(await backend.read(MAIN))) scheduleSave(500); // first run: write the folder right away
+    watchFolder();
     return;
   }
   handle = await kvGet("syncHandle");
@@ -201,6 +204,18 @@ export async function disconnect() {
   set({ status: "off", folderName: undefined });
 }
 
+/** Desktop: notice when something else (another computer, the PlumbWS MCP server) changed the folder. */
+let lastMtime: number | null = null;
+function watchFolder() {
+  setInterval(async () => {
+    if (!backend || state.status !== "saved" || timer) return;
+    const m = await desktopStat(MAIN).catch(() => null);
+    if (m == null || m === lastMtime) return;
+    lastMtime = m;
+    await pullIfNewer().catch(() => {});
+  }, 3000);
+}
+
 /* ---------- saving ---------- */
 function installHooks() {
   const mark = () => {
@@ -225,6 +240,8 @@ export async function saveNow() {
   if (!backend) return;
   try {
     if (handle && !isDesktop && !(await hasPermission(handle, false))) return set({ status: "needs-permission" });
+    // never overwrite newer work that another computer or the MCP server put in the folder
+    await pullIfNewer().catch(() => {});
     set({ status: "saving" });
     const data = { ...(await exportWorkspace()), device: await deviceId(), savedAt: Date.now() };
     const json = JSON.stringify(data);
@@ -237,6 +254,7 @@ export async function saveNow() {
     const now = Date.now();
     await kvSet("lastSaved", now);
     await kvSet("lastSeenRemote", data.savedAt);
+    if (isDesktop) lastMtime = await desktopStat(MAIN).catch(() => null);
     set({ status: "saved", lastSaved: now, error: undefined });
   } catch (e: any) {
     set({ status: "error", error: e?.message ?? String(e) });
@@ -283,15 +301,17 @@ export async function pullIfNewer(): Promise<boolean> {
   const me = await deviceId();
   const lastSeen = (await kvGet("lastSeenRemote")) ?? 0;
   if (main.data.device === me || (main.data.savedAt ?? 0) <= lastSeen) return false;
-  await merge(main.data);
+  const changed = await merge(main.data);
   await kvSet("lastSeenRemote", main.data.savedAt ?? Date.now());
   set({ lastLoaded: Date.now() });
-  window.dispatchEvent(new CustomEvent("plumb:synced"));
+  window.dispatchEvent(new CustomEvent("plumb:synced", { detail: { files: changed, from: main.data.device } }));
   return true;
 }
 
-/** Merges a workspace into this one: for each item, the newer version wins. Nothing is deleted. */
-export async function merge(data: any) {
+/** Merges a workspace into this one: for each item, the newer version wins. Nothing is deleted.
+ *  Returns the ids of files whose content changed. */
+export async function merge(data: any): Promise<string[]> {
+  const changed: string[] = [];
   if (!data || (data.app !== "plumbws" && data.app !== "chalk")) throw new Error("Not a PlumbWS workspace file");
   suppress = true;
   try {
@@ -313,6 +333,7 @@ export async function merge(data: any) {
         const mine = localFiles.get(f.id);
         if (!mine || (f.updatedAt ?? 0) > (mine.updatedAt ?? 0)) {
           await db.files.put(f);
+          changed.push(f.id);
           const c = contents.get(f.id);
           if (c) await db.contents.put(c as any);
         }
@@ -325,4 +346,5 @@ export async function merge(data: any) {
   } finally {
     suppress = false;
   }
+  return changed;
 }

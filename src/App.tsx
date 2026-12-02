@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useRoute } from "./lib/router";
 import { DialogHost } from "./components/ui";
 import Dashboard from "./pages/Dashboard";
@@ -18,12 +18,16 @@ export default function App() {
   const [palette, setPalette] = useState(false);
   const [guide, setGuide] = useState<{ type?: DiagramType } | null>(null);
   const [syncVersion, setSyncVersion] = useState(0);
+  const routeRef = useRef(route);
+  routeRef.current = route;
 
   useEffect(() => {
     initSync().catch(console.error);
-    const on = () => {
-      toast("Updated with newer work from your sync folder");
-      setSyncVersion((v) => v + 1); // reopen the current file with the merged content
+    const on = (e: Event) => {
+      const d = (e as CustomEvent).detail ?? {};
+      toast(d.from === "mcp-server" ? "Updated by your AI assistant (PlumbWS MCP)" : "Updated with newer work from your sync folder");
+      // reopen the current file only if its content changed
+      if (!Array.isArray(d.files) || d.files.includes((routeRef.current as any).id)) setSyncVersion((v) => v + 1);
     };
     const reload = () => setSyncVersion((v) => v + 1);
     window.addEventListener("plumb:synced", on);

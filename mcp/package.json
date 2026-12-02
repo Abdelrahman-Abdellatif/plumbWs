@@ -1,0 +1,28 @@
+{
+  "name": "plumbws-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "description": "MCP server for PlumbWS: lets Claude and other AI assistants read and write your PlumbWS notes, diagrams, flashcards and boards.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "plumbws-mcp": "dist/plumbws-mcp.mjs"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --minify --legal-comments=none --outfile=dist/plumbws-mcp.mjs --external:@resvg/resvg-js --banner:js=\"#!/usr/bin/env node\n// PlumbWS MCP server (bundled build). Source: mcp/src. License: MIT.\nimport { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\"",
+    "test": "node test/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

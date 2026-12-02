@@ -1,7 +1,7 @@
 {
   "name": "plumbws",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,9 @@
     "dist": "node scripts/make-icon.mjs && npm run build && electron-builder --linux AppImage",
     "fonts": "node scripts/copy-fonts.mjs",
     "predev": "node scripts/copy-fonts.mjs",
-    "prebuild": "node scripts/copy-fonts.mjs"
+    "prebuild": "node scripts/copy-fonts.mjs",
+    "mcp:build": "npm --prefix mcp run build",
+    "mcp:test": "npm --prefix mcp test"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

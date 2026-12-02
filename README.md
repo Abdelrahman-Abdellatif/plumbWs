@@ -8,12 +8,13 @@
 Documents · infinite canvas · diagrams written as code · flashcards · projects · boards — all on your own computer.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-8b3fd9.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-ec4899.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-ec4899.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/Ubuntu-24.04%20tested-E95420?logo=ubuntu&logoColor=white)](#-ubuntu-versions)
 [![Offline](https://img.shields.io/badge/works-100%25%20offline-10b981.svg)](#-where-is-my-data)
+[![MCP](https://img.shields.io/badge/MCP-server%20included-8b3fd9.svg)](mcp/README.md)
 [![Built with](https://img.shields.io/badge/built%20with-React%20·%20Electron%20·%20Excalidraw-3b82f6.svg)](#-how-it-is-built)
 
-[**Install**](#-install-on-ubuntu) · [**Features**](#-features) · [**Diagram language**](#-the-diagram-language) · [**Your data**](#-where-is-my-data) · [**FAQ**](#-faq--troubleshooting) · [**Contribute**](CONTRIBUTING.md)
+[**Install**](#-install-on-ubuntu) · [**Features**](#-features) · [**AI / MCP**](#-use-it-with-claude-and-other-ai-assistants-mcp) · [**Diagram language**](#-the-diagram-language) · [**Your data**](#-where-is-my-data) · [**FAQ**](#-faq--troubleshooting) · [**Contribute**](CONTRIBUTING.md)
 
 <img src="docs/screenshots/editor.png" alt="PlumbWS: a document and an infinite canvas side by side, with a diagram written as code" width="100%" />
 
@@ -213,6 +214,41 @@ Then: describe a diagram in words, summarize notes, generate flashcards, explain
 
 Canvas → PNG (1×/2×/3×) or SVG, transparent or dark, selection only, copy as image ·
 Document → Markdown, HTML, PDF · Diagrams → SVG, PNG, code · Whole file → `.plumb.json` · Whole workspace → backup.
+</details>
+
+---
+
+## 🤖 Use it with Claude and other AI assistants (MCP)
+
+PlumbWS comes with an **[MCP server](mcp/README.md)**. Claude (Claude Code, Claude Desktop) or any other MCP-capable assistant can then work inside your workspace: read and write notes, draw diagrams from code, make flashcards and quiz you, and plan with boards and courses. The app picks up the changes a few seconds later.
+
+```bash
+cd plumbWs/mcp && npm install --omit=dev
+```
+
+```bash
+claude mcp add plumbws --scope user -- node "$HOME/plumbWs/mcp/dist/plumbws-mcp.mjs"
+```
+
+Then just ask:
+
+> 💬 *"Make me a project for learning embedded Linux, with a page per topic, a diagram and flashcards on each, and a 4-week board."*
+> 💬 *"Quiz me on my due flashcards."*
+
+<details>
+<summary><b>What can it do?</b> (23 tools, 2 prompts)</summary>
+
+| Area | Tools |
+|---|---|
+| Documents | `workspace_overview`, `list_documents`, `search`, `read_document`, `create_document`, `update_document`, `move_to_trash` |
+| Projects | `list_projects`, `create_project` (pages + sub-pages in one go) |
+| Diagrams | `diagram_syntax`, `render_diagram` (returns a PNG preview the AI can see), `add_diagram`, `update_diagram` |
+| Study | `list_flashcards`, `add_flashcards`, `grade_flashcard`, `list_courses`, `create_course`, `mark_lesson` |
+| Planning | `list_boards`, `create_board`, `add_task`, `update_task` |
+| Prompts | `study-plan` (topic → full study project) · `quiz-me` (interactive flashcard quiz) |
+
+Everything stays local. Nothing is permanently deleted, and the previous state is backed up before every AI change.
+Setup for Claude Desktop, Cursor, VS Code and others is in **[mcp/README.md](mcp/README.md)**.
 </details>
 
 ---
@@ -418,6 +454,8 @@ flowchart LR
   SYNC --> DISK[("~/Documents/PlumbWS")]
   ELECTRON["Electron shell<br/>(app:// + safe file bridge)"] -.hosts.-> UI
   ELECTRON --> DISK
+  AI["Claude / any MCP client"] --> MCP["PlumbWS MCP server<br/>(mcp/)"]
+  MCP --> DISK
 ```
 
 ```
@@ -428,6 +466,7 @@ src/
   lib/          database, sync, spaced repetition, templates, symbols, markdown export, AI
 electron/       desktop app (main process + preload bridge)
 scripts/        icon generation
+mcp/          MCP server so AI assistants can use PlumbWS (bundled in mcp/dist)
 install-desktop.sh   Ubuntu installer
 ```
 
